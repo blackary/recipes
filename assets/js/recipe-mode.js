@@ -12,6 +12,7 @@
   const recipeId = root.dataset.recipeId || window.location.pathname;
   const recipeTitle = root.dataset.recipeTitle || document.title;
   const STORAGE_KEY = "blackwood_recipe_state_v2_" + recipeId;
+  const SCALE_OPTIONS = [0.5, 1, 2, 3, 4];
 
   const rawIngredients = Array.from(
     document.querySelectorAll("[data-recipe-ingredients] [data-raw-ingredient]")
@@ -51,7 +52,7 @@
   }
 
   const saved = loadSaved();
-  const savedScale = [0.5, 1, 2].includes(Number(saved.scale)) ? Number(saved.scale) : 1;
+  const savedScale = SCALE_OPTIONS.includes(Number(saved.scale)) ? Number(saved.scale) : 1;
   const state = {
     scale: savedScale,
     checked: saved.checked || {},
@@ -781,7 +782,8 @@
   const cookScaleBtn = document.querySelector("[data-cook-scale]");
   if (cookScaleBtn) {
     cookScaleBtn.addEventListener("click", () => {
-      state.scale = state.scale === 1 ? 2 : state.scale === 2 ? 0.5 : 1;
+      const currentIndex = SCALE_OPTIONS.indexOf(state.scale);
+      state.scale = SCALE_OPTIONS[(currentIndex + 1) % SCALE_OPTIONS.length];
       persistState();
       showToast("Scaled to " + (state.scale === 0.5 ? "½×" : state.scale + "×"));
       renderDetailView();
