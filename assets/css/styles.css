@@ -530,3 +530,12 @@ body.is-recipe-page .site-header {
   text-overflow: ellipsis;
   pointer-events: none;
 }
+
+.app-toast.is-alarm {
+  padding: 13px 20px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 12px 32px rgba(134, 47, 20, 0.42);
+}
