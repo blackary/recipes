@@ -1,79 +1,217 @@
 ---
 layout: default
 ---
+{% assign recipe_description = content | strip %}
+{% assign has_servings = false %}
+{% if page.servings and page.servings != "None" and page.servings != "" %}
+  {% assign has_servings = true %}
+{% endif %}
 
-<article class="recipe-page">
-  <a href="{{ site.baseurl }}/" class="back-button" data-fallback-back>
-    <span aria-hidden="true">←</span> Back to recipes
-  </a>
-  <h1>{{ page.title }}</h1>
+<article
+  class="recipe-page"
+  data-recipe-root
+  data-recipe-id="{{ page.url | slugify }}"
+  data-recipe-title="{{ page.title | escape }}"
+>
+  <!-- Sticky Recipe Action Bar -->
+  <div class="recipe-sticky-bar">
+    <div class="recipe-sticky-inner">
+      <a href="{{ site.baseurl }}/" class="back-pill" data-fallback-back>
+        <span aria-hidden="true">←</span> Recipes
+      </a>
 
-  <div class="recipe-meta-actions">
-    {% if page.servings and page.servings != "None" %}
-    <p class="recipe-yield"><span>Serves</span> {{ page.servings }}</p>
+      <div class="scale-control" role="group" aria-label="Scale ingredient quantities">
+        <button type="button" class="scale-btn" data-set-scale="0.5">½×</button>
+        <button type="button" class="scale-btn is-active" data-set-scale="1">1×</button>
+        <button type="button" class="scale-btn" data-set-scale="2">2×</button>
+      </div>
+
+      <button class="cook-cta-btn" type="button" data-start-cooking>
+        Cook Mode
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Timers Bar (shown automatically when timers are active) -->
+  <div class="timers-strip" data-timers-strip hidden></div>
+
+  <div class="recipe-content-wrap">
+    <!-- Hero Photo or Clean Typographic Header -->
+    <header class="recipe-hero-card {% unless page.photo %}no-photo{% endunless %}">
+      {% if page.photo %}
+      <div class="recipe-hero-media">
+        <img
+          class="recipe-hero-image"
+          src="{% if page.photo contains 'http://' or page.photo contains 'https://' %}{{ page.photo }}{% else %}{{ site.baseurl }}/{{ page.photo }}{% endif %}"
+          alt="{{ page.title | escape }}"
+          onerror="this.closest('.recipe-hero-card').classList.add('no-photo'); this.parentElement.remove();"
+        />
+        <div class="recipe-hero-scrim" aria-hidden="true"></div>
+      </div>
+      {% endif %}
+      <div class="recipe-hero-copy">
+        <h1>{{ page.title }}</h1>
+        <div class="recipe-hero-pills">
+          <span>{{ page.ingredients | size }} ingredients</span>
+          <span>{{ page.instructions | size }} steps</span>
+          {% if has_servings %}
+          <span>Serves {{ page.servings }}</span>
+          {% endif %}
+        </div>
+      </div>
+    </header>
+
+    <!-- One-Screen Cook Mode Callout -->
+    <div class="cook-callout">
+      <div class="cook-callout-copy">
+        <strong>Tired of scrolling up &amp; down?</strong>
+        <span>See ingredients and your active step together on one phone screen.</span>
+      </div>
+      <button class="cook-cta-btn" type="button" data-start-cooking>
+        Start Cooking
+      </button>
+    </div>
+
+    <!-- Collapsible Recipe Notes (keeps ingredients near the top on mobile) -->
+    {% if recipe_description != "" %}
+    <details class="recipe-notes-card">
+      <summary class="recipe-notes-summary">
+        <span>Recipe Notes</span>
+        <span class="notes-toggle-hint">Read</span>
+      </summary>
+      <div class="recipe-notes-body">
+        {{ content }}
+      </div>
+    </details>
     {% endif %}
-    <button class="start-cooking-button" type="button" data-start-cooking>
-      Start cooking
-    </button>
-  </div>
 
-  {% if page.photo %}
-  <img
-    class="recipe-hero-image"
-    src="{% if page.photo %}{% if page.photo contains 'http://' or page.photo contains 'https://' %}{{ page.photo }}{% else %}{{ site.baseurl }}/{{ page.photo }}{% endif %}{% endif %}"
-    alt="{{ page.title | escape }}"
-  />
-  {% endif %}
-  {% assign recipe_description = content | strip %}
-  {% if recipe_description != "" %}
-  <div class="recipe-description">
-    {{ content }}
+    <!-- Interactive Ingredients -->
+    <section class="recipe-card" aria-labelledby="ingredients-heading">
+      <div class="recipe-card-head">
+        <h2 id="ingredients-heading">Ingredients</h2>
+        <div class="ing-progress-wrap">
+          <span class="ing-progress-pill" data-ing-progress>0/{{ page.ingredients | size }} prepped</span>
+          <button type="button" class="ing-reset-btn" data-reset-checks hidden>Reset</button>
+        </div>
+      </div>
+      <ul class="detail-ingredients-list" data-recipe-ingredients>
+        {% for ingredient in page.ingredients %}
+        <li data-raw-ingredient="{{ ingredient | escape }}">
+          <button type="button" class="ing-check-row" data-toggle-ing="{{ forloop.index0 }}">
+            <span class="ing-checkbox" aria-hidden="true"></span>
+            <span class="ing-text">{{ ingredient }}</span>
+          </button>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <!-- Step-by-Step Instructions -->
+    <section class="recipe-card" aria-labelledby="instructions-heading">
+      <div class="recipe-card-head">
+        <h2 id="instructions-heading">Instructions</h2>
+      </div>
+      <ol class="detail-instructions-list" data-recipe-instructions>
+        {% for instruction in page.instructions %}
+        <li class="detail-step-item" data-raw-step="{{ instruction | escape }}">
+          <span class="detail-step-num" aria-hidden="true">{{ forloop.index }}</span>
+          <div class="detail-step-body">
+            <p>{{ instruction }}</p>
+            <div class="step-timer-chips" data-step-timers></div>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
   </div>
-  {% endif %}
-  <h2>Ingredients</h2>
-  <ul data-recipe-ingredients>
-    {% for ingredient in page.ingredients %}
-    <li>{{ ingredient }}</li>
-    {% endfor %}
-  </ul>
-  <h2>Instructions</h2>
-  <ol data-recipe-instructions>
-    {% for instruction in page.instructions %}
-    <li>{{ instruction }}</li>
-    {% endfor %}
-  </ol>
 </article>
 
-<section class="cook-mode" data-cook-mode hidden aria-label="Cooking mode">
-  <header class="cook-mode-header">
-    <div>
-      <p class="cook-mode-kicker">Cooking mode</p>
-      <h2>{{ page.title }}</h2>
-    </div>
-    <button class="cook-close" type="button" data-cook-close aria-label="Close cooking mode">
-      <span aria-hidden="true">×</span> Close
+<!-- Dedicated One-Screen Cook Mode Overlay (Zero Outer Scroll) -->
+<section
+  class="cook-mode"
+  data-cook-mode
+  hidden
+  role="dialog"
+  aria-modal="true"
+  aria-label="One-screen cooking mode"
+>
+  <header class="cook-topbar">
+    <button class="cook-icon-btn" type="button" data-cook-close aria-label="Exit cooking mode">
+      ✕
     </button>
+    <div class="cook-title-wrap">
+      <h2>{{ page.title }}</h2>
+      <p>1-Screen Cook Mode</p>
+    </div>
+    <div class="cook-topbar-actions">
+      <button class="cook-pill-btn" type="button" data-cook-scale title="Cycle batch size">1×</button>
+      <button class="cook-pill-btn" type="button" data-wake-lock title="Keep screen awake" aria-pressed="false">☀</button>
+    </div>
   </header>
 
-  <div class="cook-workspace">
-    <aside class="cook-ingredients">
-      <div class="cook-ingredients-heading">
-        <p class="cook-section-label">Ingredients</p>
-        <button
-          class="cook-ingredients-toggle"
-          type="button"
-          data-cook-ingredients-toggle
-          aria-expanded="false"
-        >
-          Show all <span aria-hidden="true">↓</span>
-        </button>
+  <div class="timers-strip" data-cook-timers-strip hidden></div>
+
+  <div class="cook-split" data-cook-split>
+    <!-- Top Pane: Smart Ingredients Tray -->
+    <section class="cook-pane cook-pane-ingredients" data-cook-top-pane aria-label="Ingredients">
+      <div class="cook-pane-header">
+        <div class="cook-pane-title">
+          <span>Ingredients</span>
+          <span class="cook-count-badge" data-cook-ing-count>0/{{ page.ingredients | size }}</span>
+        </div>
+        <div class="cook-seg-toggle" role="group" aria-label="Filter ingredients">
+          <button type="button" class="cook-seg-btn is-active" data-ing-filter="all">All</button>
+          <button type="button" class="cook-seg-btn" data-ing-filter="step" data-ing-step-label>This Step (0)</button>
+        </div>
       </div>
-      <div data-cook-ingredients></div>
-    </aside>
-    <main class="cook-instructions">
-      <p class="cook-section-label">Method</p>
-      <ol data-cook-instructions></ol>
-    </main>
+      <div class="cook-pane-scroll" data-cook-ingredients></div>
+    </section>
+
+    <!-- Draggable Split Divider + Quick Snap Presets -->
+    <div class="cook-split-handle" data-split-handle role="separator" aria-orientation="horizontal" aria-label="Resize ingredients and steps">
+      <span class="split-label">Drag</span>
+      <span class="split-grip" aria-hidden="true"></span>
+      <div class="split-presets">
+        <button type="button" class="split-preset-btn" data-snap-split="62">Ing+</button>
+        <button type="button" class="split-preset-btn is-active" data-snap-split="45">50/50</button>
+        <button type="button" class="split-preset-btn" data-snap-split="26">Step+</button>
+      </div>
+    </div>
+
+    <!-- Bottom Pane: Focused Active Step Card -->
+    <section class="cook-pane cook-pane-step" data-cook-step-card aria-label="Current step">
+      <div class="cook-progress-bar" data-cook-progress></div>
+      <div class="cook-step-meta">
+        <span class="cook-step-label" data-cook-step-label>Step 1 of {{ page.instructions | size }}</span>
+        <div class="cook-font-controls" role="group" aria-label="Step text size">
+          <button type="button" class="font-size-btn" data-font-size="sm">A-</button>
+          <button type="button" class="font-size-btn is-active" data-font-size="md">A</button>
+          <button type="button" class="font-size-btn" data-font-size="lg">A+</button>
+        </div>
+      </div>
+      <div class="cook-pane-scroll cook-step-scroll">
+        <p class="cook-step-text font-md" data-cook-step-text></p>
+        <div class="step-timer-chips" data-cook-step-timers></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Thumb-Zone Bottom Controls -->
+  <footer class="cook-footer">
+    <button type="button" class="cook-nav-btn cook-nav-prev" data-prev-step>← Prev</button>
+    <button type="button" class="cook-nav-btn cook-nav-all" data-open-steps-drawer>All ({{ page.instructions | size }})</button>
+    <button type="button" class="cook-nav-btn cook-nav-next" data-next-step>Next Step →</button>
+  </footer>
+
+  <!-- All Steps Drawer -->
+  <div class="steps-drawer-backdrop" data-steps-drawer hidden>
+    <div class="steps-drawer-sheet">
+      <div class="steps-drawer-head">
+        <h3>All Steps ({{ page.instructions | size }})</h3>
+        <button type="button" class="drawer-close-btn" data-close-steps-drawer aria-label="Close steps list">×</button>
+      </div>
+      <div class="steps-drawer-list" data-steps-drawer-list></div>
+    </div>
   </div>
 </section>
 
