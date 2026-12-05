@@ -1,6 +1,7 @@
 ---
 layout: recipe
 title: "New York-Style Cheesecake"
+photo: assets/images/recipes/new-york-style-cheesecake.webp
 ingredients:
   - "1½ cups graham cracker crumbs (from about 12 whole crackers)"
   - "5 tablespoons unsalted butter, melted"
