@@ -132,21 +132,64 @@
     return Number(s);
   }
 
+  function parseSpoonUnit(remainder) {
+    const match = remainder.match(/^\s+(tsp|teaspoons?|tbsp|tablespoons?)(\b.*)$/i);
+    if (!match) return null;
+    const unit = match[1].toLowerCase();
+    return {
+      isTablespoon: unit === "tbsp" || unit.startsWith("tablespoon"),
+      isLong: unit.startsWith("teaspoon") || unit.startsWith("tablespoon"),
+      suffix: match[2]
+    };
+  }
+
+  function spoonUnitLabel(useTablespoon, isLong, quantity, isRange) {
+    if (!isLong) return useTablespoon ? "tbsp" : "tsp";
+    const singular = !isRange && Math.abs(quantity - 1) < 1e-6;
+    if (useTablespoon) return singular ? "tablespoon" : "tablespoons";
+    return singular ? "teaspoon" : "teaspoons";
+  }
+
+  function formatScaledSingle(value, remainder) {
+    const spoon = parseSpoonUnit(remainder);
+    if (!spoon) return formatQuantity(value) + remainder;
+
+    const teaspoons = value * (spoon.isTablespoon ? 3 : 1);
+    const useTablespoon = teaspoons >= 3 - 1e-6;
+    const converted = useTablespoon ? teaspoons / 3 : teaspoons;
+    return formatQuantity(converted) + " " +
+      spoonUnitLabel(useTablespoon, spoon.isLong, converted, false) + spoon.suffix;
+  }
+
+  function formatScaledRange(a, b, remainder) {
+    const spoon = parseSpoonUnit(remainder);
+    if (!spoon) return formatQuantity(a) + "–" + formatQuantity(b) + remainder;
+
+    const multiplier = spoon.isTablespoon ? 3 : 1;
+    const teaspoonsA = a * multiplier;
+    const teaspoonsB = b * multiplier;
+    const useTablespoon = Math.min(teaspoonsA, teaspoonsB) >= 3 - 1e-6;
+    const convertedA = useTablespoon ? teaspoonsA / 3 : teaspoonsA;
+    const convertedB = useTablespoon ? teaspoonsB / 3 : teaspoonsB;
+    return formatQuantity(convertedA) + "–" + formatQuantity(convertedB) + " " +
+      spoonUnitLabel(useTablespoon, spoon.isLong, convertedB, true) + spoon.suffix;
+  }
+
   function scaleIngredient(text, scale) {
     if (scale === 1) return text;
     const quantityPattern = "(\\d+\\s+\\d+\\/\\d+|\\d+\\s*[¼½¾⅓⅔⅛⅜⅝⅞]|[¼½¾⅓⅔⅛⅜⅝⅞]|\\d+\\/\\d+|\\d+(?:\\.\\d+)?)";
     const rangeMatch = text.match(new RegExp("^" + quantityPattern + "\\s*(?:-|–|to)\\s*" + quantityPattern + "(\\s+.*)$", "i"));
     if (rangeMatch) {
-      const a = formatQuantity(parseNumToken(rangeMatch[1]) * scale);
-      const b = formatQuantity(parseNumToken(rangeMatch[2]) * scale);
-      return a + "–" + b + rangeMatch[3];
+      const a = parseNumToken(rangeMatch[1]) * scale;
+      const b = parseNumToken(rangeMatch[2]) * scale;
+      return formatScaledRange(a, b, rangeMatch[3]);
     }
     const leadMatch = text.match(
       /^(\d+\s+\d+\/\d+|\d+\s*[¼½¾⅓⅔⅛⅜⅝⅞]|[¼½¾⅓⅔⅛⅜⅝⅞]|\d+\/\d+|\d+(?:\.\d+)?)(\s+.*)$/
     );
     if (leadMatch) {
       const val = parseNumToken(leadMatch[1]);
-      if (!isNaN(val)) return formatQuantity(val * scale) + leadMatch[2];
+      if (!isNaN(val)) return formatScaledSingle(val * scale, leadMatch[2]);
     }
     return text;
   }
