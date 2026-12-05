@@ -1,4 +1,4 @@
-const CACHE_NAME = 'recipe-site-cache-v4';
+const CACHE_NAME = 'recipe-site-cache-v5';
 const urlsToCache = [
   './',
   './assets/css/recipe-styles.css',

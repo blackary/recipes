@@ -69,7 +69,7 @@
   let timerInterval = null;
   let toastTimeout = null;
   let audioContext = null;
-  const timerAlarmTimeouts = new Map();
+  const timerAlarms = new Map();
 
   // =========================================================================
   // FRACTION-AWARE QUANTITY SCALING
@@ -302,70 +302,72 @@
     return h > 0 ? h + ":" + pad(m) + ":" + pad(r) : pad(m) + ":" + pad(r);
   }
 
-  function getAudioContext() {
+  function playTone(ctx, frequency, start, duration, volume, type) {
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    gain.gain.setValueAtTime(0.001, start);
+    gain.gain.exponentialRampToValueAtTime(volume, start + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    oscillator.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.addEventListener("ended", () => {
+      oscillator.disconnect();
+      gain.disconnect();
+    }, { once: true });
+    oscillator.start(start);
+    oscillator.stop(start + duration);
+    return oscillator;
+  }
+
+  async function unlockTimerAudio() {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return null;
-      if (!audioContext) audioContext = new AudioCtx();
-      if (audioContext.state === "suspended") audioContext.resume();
-      return audioContext;
+      if (!AudioCtx) return;
+      if (!audioContext || audioContext.state === "closed") {
+        audioContext = new AudioCtx();
+        audioContext.addEventListener("statechange", playPendingTimerAlarms);
+      }
+      if (audioContext.state !== "running") await audioContext.resume();
+      if (audioContext.state === "running") {
+        playTone(audioContext, 660, audioContext.currentTime, 0.18, 0.16, "sine");
+      }
     } catch (e) {
-      return null;
+      // Keep the timer and visual alerts available if audio is blocked.
     }
-  }
-
-  function playChime(loud) {
-    try {
-      const ctx = getAudioContext();
-      if (!ctx) return;
-      [587.33, 880, 1174.66].forEach((freq, i) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = loud ? "triangle" : "sine";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
-        gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
-        gain.gain.exponentialRampToValueAtTime(loud ? 0.42 : 0.18, ctx.currentTime + i * 0.14 + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.5);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * 0.14);
-        osc.stop(ctx.currentTime + i * 0.14 + 0.55);
-      });
-    } catch (e) {
-      // Audio unavailable
-    }
-  }
-
-  function playStartCue() {
-    try {
-      const ctx = getAudioContext();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(660, ctx.currentTime);
-      gain.gain.setValueAtTime(0.001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.2);
-    } catch (e) {}
   }
 
   function clearTimerAlarm(timerId) {
-    const timeouts = timerAlarmTimeouts.get(timerId) || [];
-    timeouts.forEach(clearTimeout);
-    timerAlarmTimeouts.delete(timerId);
+    const alarm = timerAlarms.get(timerId);
+    if (!alarm) return;
+    timerAlarms.delete(timerId);
+    alarm.forEach((tone) => tone.stop());
+  }
+
+  function playPendingTimerAlarms() {
+    const ctx = audioContext;
+    if (!ctx || ctx.state !== "running") return;
+    for (const [id, tones] of timerAlarms) {
+      if (tones.length) continue;
+      const start = ctx.currentTime + 0.03;
+      [0, 1.3, 2.6, 3.9].forEach((offset) => {
+        [784, 1047, 784].forEach((frequency, index) => {
+          tones.push(playTone(ctx, frequency, start + offset + index * 0.23, 0.21, 0.55, "triangle"));
+        });
+      });
+      tones[tones.length - 1].addEventListener("ended", () => {
+        if (timerAlarms.get(id) === tones) timerAlarms.delete(id);
+      }, { once: true });
+    }
   }
 
   function playTimerAlarm(timerId) {
-    clearTimerAlarm(timerId);
-    const timeouts = [0, 1800, 3600].map((delay) =>
-      setTimeout(() => playChime(true), delay)
-    );
-    timerAlarmTimeouts.set(timerId, timeouts);
+    timerAlarms.set(timerId, []);
+    playPendingTimerAlarms();
+    if (audioContext && audioContext.state !== "running") {
+      audioContext.resume().catch(() => {});
+    }
     if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 600]);
   }
 
@@ -383,51 +385,60 @@
     }, visibleFor);
   }
 
+  function refreshTimers() {
+    const now = Date.now();
+    let changed = false;
+    state.timers.forEach((timer) => {
+      if (!timer.running) return;
+      const remaining = Math.max(0, Math.ceil((timer.endsAt - now) / 1000));
+      if (remaining === timer.remainingSec) return;
+      changed = true;
+      timer.remainingSec = remaining;
+      if (timer.remainingSec === 0) {
+        timer.running = false;
+        timer.done = true;
+        playTimerAlarm(timer.id);
+        showToast("⏰ Timer finished: " + timer.label + "!", 8000);
+      }
+    });
+    ensureTimerLoop();
+    if (changed) renderTimers();
+  }
+
   function ensureTimerLoop() {
-    const running = state.timers.some((t) => t.running && !t.done);
-    if (running && !timerInterval) {
-      timerInterval = setInterval(() => {
-        state.timers.forEach((t) => {
-          if (t.running && !t.done) {
-            t.remainingSec -= 1;
-            if (t.remainingSec <= 0) {
-              t.remainingSec = 0;
-              t.running = false;
-              t.done = true;
-              playTimerAlarm(t.id);
-              showToast("⏰ Timer finished: " + t.label + "!", 8000);
-            }
-          }
-        });
-        renderTimers();
-        if (!state.timers.some((t) => t.running && !t.done)) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-      }, 1000);
-    } else if (!running && timerInterval) {
+    const running = state.timers.some((timer) => timer.running);
+    if (running && timerInterval === null) {
+      timerInterval = setInterval(refreshTimers, 250);
+    } else if (!running && timerInterval !== null) {
       clearInterval(timerInterval);
       timerInterval = null;
     }
   }
 
+  function resumeTimer(timer) {
+    unlockTimerAudio();
+    timer.endsAt = Date.now() + timer.remainingSec * 1000;
+    timer.running = true;
+  }
+
   function startTimer(label, seconds) {
-    playStartCue();
-    const existing = state.timers.find((t) => t.label === label && !t.done);
-    if (existing) {
-      existing.running = true;
+    let timer = state.timers.find((entry) => entry.label === label && !entry.done);
+    if (timer?.running) return;
+    if (timer) {
       showToast("Resumed " + label + " timer");
     } else {
-      state.timers.push({
+      timer = {
         id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         label,
         totalSec: seconds,
         remainingSec: seconds,
-        running: true,
+        running: false,
         done: false
-      });
+      };
+      state.timers.push(timer);
       showToast("Started " + label + " timer");
     }
+    resumeTimer(timer);
     ensureTimerLoop();
     renderTimers();
   }
@@ -463,9 +474,12 @@
             clearTimerAlarm(t.id);
             t.remainingSec = t.totalSec;
             t.done = false;
-            t.running = true;
+          }
+          if (t.running) {
+            t.remainingSec = Math.max(1, Math.ceil((t.endsAt - Date.now()) / 1000));
+            t.running = false;
           } else {
-            t.running = !t.running;
+            resumeTimer(t);
           }
           ensureTimerLoop();
           renderTimers();
@@ -533,9 +547,12 @@
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && state.cookOpen && !state.wakeLockSentinel) {
-      setWakeLock(true);
+    if (document.visibilityState !== "visible") return;
+    if (state.timers.some((timer) => timer.running)) refreshTimers();
+    if (audioContext && audioContext.state !== "running" && timerAlarms.size) {
+      audioContext.resume().catch(() => {});
     }
+    if (state.cookOpen && !state.wakeLockSentinel) setWakeLock(true);
   });
 
   // =========================================================================
