@@ -51,13 +51,34 @@
 }
 
 .scale-btn {
-  padding: 5px 9px;
+  min-width: 31px;
+  padding: 5px 7px;
   border-radius: 8px;
   border: none;
   background: transparent;
   color: var(--ink-secondary);
   font-size: 12px;
   font-weight: 700;
+}
+
+@media (max-width: 390px) {
+  .recipe-sticky-inner {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+
+  .back-pill {
+    padding-inline: 9px;
+  }
+
+  .scale-btn {
+    min-width: 27px;
+    padding-inline: 5px;
+  }
+
+  .cook-cta-btn {
+    padding-inline: 10px;
+  }
 }
 
 .scale-btn.is-active {
