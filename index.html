@@ -100,6 +100,7 @@ title: Home
     const searchInput = document.getElementById("recipe-search-input");
     const clearBtn = document.getElementById("recipe-search-clear");
     const filterPills = Array.from(document.querySelectorAll("#recipe-filter-pills [data-filter]"));
+    const recipesTitleEl = document.getElementById("recipes-title");
     const visibleCountEl = document.getElementById("recipes-visible-count");
     const emptyStateEl = document.getElementById("empty-search-state");
     const resetBtn = document.getElementById("reset-home-filters");
@@ -122,6 +123,14 @@ title: Home
     });
 
     let activeFilter = "all";
+    const filterHeadings = {
+      all: "All Recipes",
+      quick: "7 Ingredients or Fewer",
+      mains: "Mains & Soups",
+      baking: "Bread & Baking",
+      breakfast: "Breakfast",
+      desserts: "Desserts"
+    };
 
     function applyFilters() {
       const rawQuery = (searchInput ? searchInput.value : "").trim().toLowerCase();
@@ -152,6 +161,9 @@ title: Home
 
       if (visibleCountEl) {
         visibleCountEl.textContent = shown === 1 ? "1 recipe" : shown + " recipes";
+      }
+      if (recipesTitleEl) {
+        recipesTitleEl.textContent = filterHeadings[activeFilter] || "Recipes";
       }
       if (emptyStateEl) {
         emptyStateEl.hidden = shown > 0;
