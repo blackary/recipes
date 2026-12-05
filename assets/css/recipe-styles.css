@@ -497,6 +497,17 @@
 .timer-pill.is-done {
   background: var(--accent);
   color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(194, 91, 54, 0.28);
+  animation: timer-finished-pulse 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes timer-finished-pulse {
+  from { transform: scale(1); }
+  to { transform: scale(1.055); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timer-pill.is-done { animation: none; }
 }
 
 .timer-clock {
