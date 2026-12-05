@@ -68,6 +68,8 @@
 
   let timerInterval = null;
   let toastTimeout = null;
+  let audioContext = null;
+  const timerAlarmTimeouts = new Map();
 
   // =========================================================================
   // FRACTION-AWARE QUANTITY SCALING
@@ -300,18 +302,29 @@
     return h > 0 ? h + ":" + pad(m) + ":" + pad(r) : pad(m) + ":" + pad(r);
   }
 
-  function playChime() {
+  function getAudioContext() {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
+      if (!AudioCtx) return null;
+      if (!audioContext) audioContext = new AudioCtx();
+      if (audioContext.state === "suspended") audioContext.resume();
+      return audioContext;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function playChime(loud) {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
       [587.33, 880, 1174.66].forEach((freq, i) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "sine";
+        osc.type = loud ? "triangle" : "sine";
         osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
         gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(loud ? 0.42 : 0.18, ctx.currentTime + i * 0.14 + 0.03);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.5);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -323,15 +336,51 @@
     }
   }
 
-  function showToast(msg) {
+  function playStartCue() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.2);
+    } catch (e) {}
+  }
+
+  function clearTimerAlarm(timerId) {
+    const timeouts = timerAlarmTimeouts.get(timerId) || [];
+    timeouts.forEach(clearTimeout);
+    timerAlarmTimeouts.delete(timerId);
+  }
+
+  function playTimerAlarm(timerId) {
+    clearTimerAlarm(timerId);
+    const timeouts = [0, 1800, 3600].map((delay) =>
+      setTimeout(() => playChime(true), delay)
+    );
+    timerAlarmTimeouts.set(timerId, timeouts);
+    if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 600]);
+  }
+
+  function showToast(msg, duration) {
     const el = document.getElementById("app-toast");
     if (!el) return;
+    const visibleFor = duration || 2400;
     el.textContent = msg;
+    el.classList.toggle("is-alarm", visibleFor > 5000);
     el.hidden = false;
     clearTimeout(toastTimeout);
     toastTimeout = setTimeout(() => {
       el.hidden = true;
-    }, 2400);
+      el.classList.remove("is-alarm");
+    }, visibleFor);
   }
 
   function ensureTimerLoop() {
@@ -345,8 +394,8 @@
               t.remainingSec = 0;
               t.running = false;
               t.done = true;
-              playChime();
-              showToast("Timer done: " + t.label + "!");
+              playTimerAlarm(t.id);
+              showToast("⏰ Timer finished: " + t.label + "!", 8000);
             }
           }
         });
@@ -363,6 +412,7 @@
   }
 
   function startTimer(label, seconds) {
+    playStartCue();
     const existing = state.timers.find((t) => t.label === label && !t.done);
     if (existing) {
       existing.running = true;
@@ -410,6 +460,7 @@
         toggleBtn.textContent = t.done ? "↻" : t.running ? "❚❚" : "▶";
         toggleBtn.addEventListener("click", () => {
           if (t.done) {
+            clearTimerAlarm(t.id);
             t.remainingSec = t.totalSec;
             t.done = false;
             t.running = true;
@@ -423,8 +474,10 @@
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "timer-pill-btn";
-        delBtn.textContent = "×";
+        delBtn.textContent = t.done ? "Dismiss" : "×";
+        delBtn.setAttribute("aria-label", t.done ? "Dismiss finished timer" : "Delete timer");
         delBtn.addEventListener("click", () => {
+          clearTimerAlarm(t.id);
           state.timers = state.timers.filter((x) => x.id !== t.id);
           ensureTimerLoop();
           renderTimers();
