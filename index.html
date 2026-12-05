@@ -19,7 +19,6 @@ title: Home
 
     <div class="filter-pills" id="recipe-filter-pills" role="tablist" aria-label="Filter recipes by category">
       <button type="button" class="filter-pill is-active" data-filter="all">All ({{ site.recipes | size }})</button>
-      <button type="button" class="filter-pill" data-filter="quick">≤ 7 Ingredients</button>
       <button type="button" class="filter-pill" data-filter="mains">Mains &amp; Soups</button>
       <button type="button" class="filter-pill" data-filter="baking">Bread &amp; Baking</button>
       <button type="button" class="filter-pill" data-filter="breakfast">Breakfast</button>
@@ -47,7 +46,6 @@ title: Home
       data-recipe-card
       data-title="{{ recipe.title | downcase | escape }}"
       data-ingredients="{{ recipe.ingredients | join: ' ' | downcase | escape }}"
-      data-ing-count="{{ ing_count }}"
     >
       <a href="{{ recipe.url | prepend: site.baseurl }}" class="recipe-tile-media-link">
         <div class="recipe-tile-media {% unless recipe.photo %}is-fallback{% endunless %}">
@@ -125,7 +123,6 @@ title: Home
     let activeFilter = "all";
     const filterHeadings = {
       all: "All Recipes",
-      quick: "7 Ingredients or Fewer",
       mains: "Mains & Soups",
       baking: "Bread & Baking",
       breakfast: "Breakfast",
@@ -141,13 +138,10 @@ title: Home
       cards.forEach((card) => {
         const title = card.dataset.title || "";
         const ingredients = card.dataset.ingredients || "";
-        const ingCount = parseInt(card.dataset.ingCount || "99", 10);
         const category = card.dataset.category || "";
 
         let matchesFilter = true;
-        if (activeFilter === "quick") {
-          matchesFilter = ingCount <= 7;
-        } else if (activeFilter !== "all") {
+        if (activeFilter !== "all") {
           matchesFilter = category === activeFilter;
         }
 
