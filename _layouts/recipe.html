@@ -55,7 +55,7 @@ layout: default
           <span>{{ page.ingredients | size }} ingredients</span>
           <span>{{ page.instructions | size }} steps</span>
           {% if has_servings %}
-          <span>Serves {{ page.servings }}</span>
+          <span data-scaled-servings data-raw-servings="{{ page.servings | escape }}">Serves {{ page.servings }}</span>
           {% endif %}
         </div>
       </div>
