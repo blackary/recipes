@@ -2,45 +2,45 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% if page.title %}{{ page.title }} | {% endif %}{{ site.name | default: "Recipes" }}</title>
-    <!-- Add these new meta tags and link -->
-    <meta name="theme-color" content="#315f4b" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>{% if page.title and page.title != "Home" %}{{ page.title }} | {% endif %}{{ site.name | default: "Blackwood Family Recipes" }}</title>
+    <meta name="theme-color" content="#FAF7F2" />
     <link rel="manifest" href="{{ '/manifest.json' | relative_url }}" />
     <link
       rel="apple-touch-icon"
       href="{{ '/assets/images/icon-180.png?v=2' | relative_url }}"
-    />
-    <!-- Netlify Identity Widget -->
-    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
-    <!-- Existing content -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lunr.js/2.3.9/lunr.min.js"></script>
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/skeleton/2.0.4/skeleton.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="{{ '/assets/css/recipe-styles.css' | relative_url }}"
-    />
-    <link
-      rel="stylesheet"
-      href="{{ '/assets/css/styles.css' | relative_url }}"
     />
     <link
       rel="icon"
       type="image/x-icon"
       href="{{ site.baseurl }}/assets/images/favicon2.png"
     />
+    <!-- Optional editorial fonts (gracefully falls back to Georgia / system-ui offline) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Netlify Identity Widget -->
+    <script src="https://identity.netlify.com/v1/netlify-identity-widget.js" defer></script>
+    <link
+      rel="stylesheet"
+      href="{{ '/assets/css/styles.css' | relative_url }}"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ '/assets/css/recipe-styles.css' | relative_url }}"
+    />
   </head>
-  <body>
+  <body class="{% if page.layout == 'recipe' %}is-recipe-page{% else %}is-home-page{% endif %}">
     <header class="site-header">
       <div class="site-header-inner">
         <a class="site-brand" href="{{ site.baseurl }}/">
           <span class="site-brand-mark" aria-hidden="true">B</span>
           <span class="site-brand-copy">
-            <strong>Blackwood</strong>
-            <small>Family cookbook</small>
+            <strong>Blackwood Family Cookbook</strong>
+            <small>{{ site.recipes | size }} family recipes</small>
           </span>
         </a>
         <button class="install-app-button" type="button" hidden>
@@ -48,81 +48,67 @@
         </button>
       </div>
     </header>
+
     <main class="site-main">{{ content }}</main>
-    <!-- Add this script tag at the end of the body -->
+
+    <div id="app-toast" class="app-toast" role="status" aria-live="polite" hidden></div>
+
     <script>
-      let wakeLock = null;
-
-      async function keepScreenAwake() {
-        if (!("wakeLock" in navigator) || document.visibilityState !== "visible") {
-          return;
-        }
-
-        try {
-          wakeLock = await navigator.wakeLock.request("screen");
-          wakeLock.addEventListener("release", () => {
-            wakeLock = null;
-          });
-        } catch (error) {
-          // Wake Lock can be denied by the browser, device, or power settings.
-          console.debug("Screen wake lock unavailable:", error);
-        }
-      }
-
-      window.addEventListener("load", keepScreenAwake);
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && wakeLock === null) {
-          keepScreenAwake();
-        }
-      });
-
+      // Service Worker Registration
       if ("serviceWorker" in navigator) {
         window.addEventListener("load", () => {
-          navigator.serviceWorker.register(
-            '{{ "/service-worker.js" | relative_url }}'
-          );
+          navigator.serviceWorker.register('{{ "/service-worker.js" | relative_url }}');
         });
       }
 
-      let installPrompt;
+      // PWA Install Prompt
+      let installPrompt = null;
       const installButton = document.querySelector(".install-app-button");
 
       window.addEventListener("beforeinstallprompt", (event) => {
         event.preventDefault();
         installPrompt = event;
-        installButton.hidden = false;
+        if (installButton) installButton.hidden = false;
       });
 
-      installButton.addEventListener("click", async () => {
-        if (!installPrompt) return;
-        installPrompt.prompt();
-        await installPrompt.userChoice;
-        installPrompt = null;
-        installButton.hidden = true;
-      });
-
-      window.addEventListener("appinstalled", () => {
-        installPrompt = null;
-        installButton.hidden = true;
-      });
-
-      if (window.netlifyIdentity) {
-        window.netlifyIdentity.on("init", (user) => {
-          if (!user) {
-            window.netlifyIdentity.on("login", () => {
-              document.location.href = "/admin/";
-            });
-          }
+      if (installButton) {
+        installButton.addEventListener("click", async () => {
+          if (!installPrompt) return;
+          installPrompt.prompt();
+          await installPrompt.userChoice;
+          installPrompt = null;
+          installButton.hidden = true;
         });
       }
 
+      window.addEventListener("appinstalled", () => {
+        installPrompt = null;
+        if (installButton) installButton.hidden = true;
+      });
+
+      // Netlify Identity CMS Redirect
+      window.addEventListener("load", () => {
+        if (window.netlifyIdentity) {
+          window.netlifyIdentity.on("init", (user) => {
+            if (!user) {
+              window.netlifyIdentity.on("login", () => {
+                document.location.href = "{{ site.baseurl }}/admin/";
+              });
+            }
+          });
+        }
+      });
+
+      // Smart Back Navigation
       document.addEventListener("click", (event) => {
         const backLink = event.target.closest("[data-fallback-back]");
-
-        if (!backLink || !document.referrer || window.history.length <= 1) {
+        if (!backLink || !document.referrer || window.history.length <= 1) return;
+        try {
+          const refUrl = new URL(document.referrer);
+          if (refUrl.origin !== window.location.origin) return;
+        } catch (e) {
           return;
         }
-
         event.preventDefault();
         window.history.back();
       });
