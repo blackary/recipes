@@ -38,6 +38,7 @@
       localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          scale: state.scale,
           checked: state.checked,
           stepIdx: state.stepIdx,
           splitPercent: state.splitPercent,
@@ -50,8 +51,9 @@
   }
 
   const saved = loadSaved();
+  const savedScale = [0.5, 1, 2].includes(Number(saved.scale)) ? Number(saved.scale) : 1;
   const state = {
-    scale: 1,
+    scale: savedScale,
     checked: saved.checked || {},
     stepIdx: Math.min(Math.max(saved.stepIdx || 0, 0), Math.max(0, rawSteps.length - 1)),
     ingFilter: "all", // 'all' | 'step'
@@ -131,10 +133,11 @@
 
   function scaleIngredient(text, scale) {
     if (scale === 1) return text;
-    const rangeMatch = text.match(/^(\d+(?:\.\d+)?)\s*-\s*(\d+(?:\.\d+)?)(\s+.*)$/);
+    const quantityPattern = "(\\d+\\s+\\d+\\/\\d+|\\d+\\s*[¼½¾⅓⅔⅛⅜⅝⅞]|[¼½¾⅓⅔⅛⅜⅝⅞]|\\d+\\/\\d+|\\d+(?:\\.\\d+)?)";
+    const rangeMatch = text.match(new RegExp("^" + quantityPattern + "\\s*(?:-|–|to)\\s*" + quantityPattern + "(\\s+.*)$", "i"));
     if (rangeMatch) {
-      const a = formatQuantity(Number(rangeMatch[1]) * scale);
-      const b = formatQuantity(Number(rangeMatch[2]) * scale);
+      const a = formatQuantity(parseNumToken(rangeMatch[1]) * scale);
+      const b = formatQuantity(parseNumToken(rangeMatch[2]) * scale);
       return a + "–" + b + rangeMatch[3];
     }
     const leadMatch = text.match(
@@ -143,6 +146,20 @@
     if (leadMatch) {
       const val = parseNumToken(leadMatch[1]);
       if (!isNaN(val)) return formatQuantity(val * scale) + leadMatch[2];
+    }
+    return text;
+  }
+
+  function scaleServings(text, scale) {
+    if (!text || scale === 1) return text;
+    const rangeMatch = text.match(/^(\d+(?:\.\d+)?)\s*(?:-|–|to)\s*(\d+(?:\.\d+)?)(.*)$/i);
+    if (rangeMatch) {
+      return formatQuantity(Number(rangeMatch[1]) * scale) + "–" +
+        formatQuantity(Number(rangeMatch[2]) * scale) + rangeMatch[3];
+    }
+    const singleMatch = text.match(/^(\d+(?:\.\d+)?)(.*)$/);
+    if (singleMatch) {
+      return formatQuantity(Number(singleMatch[1]) * scale) + singleMatch[2];
     }
     return text;
   }
@@ -432,6 +449,11 @@
     document.querySelectorAll("[data-set-scale]").forEach((btn) => {
       btn.classList.toggle("is-active", parseFloat(btn.dataset.setScale) === state.scale);
     });
+
+    const servingsEl = document.querySelector("[data-scaled-servings]");
+    if (servingsEl) {
+      servingsEl.textContent = "Serves " + scaleServings(servingsEl.dataset.rawServings || "", state.scale);
+    }
 
     // Ingredients check state + scaled text
     let checkedCount = 0;
@@ -723,6 +745,7 @@
   document.querySelectorAll("[data-set-scale]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.scale = parseFloat(btn.dataset.setScale) || 1;
+      persistState();
       renderDetailView();
       renderCookMode();
     });
@@ -759,6 +782,7 @@
   if (cookScaleBtn) {
     cookScaleBtn.addEventListener("click", () => {
       state.scale = state.scale === 1 ? 2 : state.scale === 2 ? 0.5 : 1;
+      persistState();
       showToast("Scaled to " + (state.scale === 0.5 ? "½×" : state.scale + "×"));
       renderDetailView();
       renderCookMode();
