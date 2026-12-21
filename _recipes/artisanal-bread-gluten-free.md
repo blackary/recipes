@@ -6,12 +6,13 @@ ingredients:
   - {text: "2 teaspoons dry active yeast", group: Starter, step: 2}
   - {text: "2 teaspoons sugar", group: Starter, step: 2}
   - {text: "1½ cups warm water (105°F)", group: Starter, step: 2}
-  - {text: "3 cups gluten-free flour, plus more for dusting", group: Dry mix, step: 4}
+  - {text: "3 cups gluten-free flour", group: Dry mix, step: 4}
   - {text: "2 teaspoons kosher or fine sea salt", group: Dry mix, step: 4}
   - {text: "1 tsp xanthan gum if your all purpose flour does not contain it", group: Dough, step: 5}
   - {text: "2 tablespoons olive oil", group: Dough, step: 5}
   - {text: "2 large eggs, lightly beaten", group: Dough, step: 5}
   - {text: "1 teaspoon apple cider vinegar", group: Dough, step: 5}
+  - {text: "Extra gluten-free flour for dusting", group: For shaping, step: 8}
 instructions:
   - "Place a Dutch oven with the lid on in the oven and preheat the oven to 450°F. (Keep the pot in the oven while the bread rises.)"
   - "Combine the yeast, sugar, and warm water in a medium size bowl and whisk to dissolve the sugar."

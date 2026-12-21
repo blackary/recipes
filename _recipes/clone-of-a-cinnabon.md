@@ -4,7 +4,7 @@ title: "Clone of a Cinnabon"
 photo: assets/images/recipes/clone-cinnabon.webp
 ingredients:
   - {text: "1 cup warm milk (110 degrees F/45 degrees C)", group: Dough, step: 1}
-  - {text: "2 eggs, room temperature", group: Dough, step: 1}
+  - {text: "2 large eggs, room temperature", group: Dough, step: 1}
   - {text: "1/3 cup margarine, melted", group: Dough, step: 1}
   - {text: "4 1/2 cups bread flour", group: Dough, step: 1}
   - {text: "1 teaspoon salt", group: Dough, step: 1}

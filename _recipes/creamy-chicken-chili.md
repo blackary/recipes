@@ -18,6 +18,8 @@ ingredients:
   - {text: "1 tablespoon Cumin", group: Chili, step: 1}
   - {text: "1½ teaspoons White Pepper", group: Chili, step: 1}
   - {text: "1½ teaspoons Cayenne Pepper", group: Chili, step: 1}
+  - {text: "Salsa verde", group: To serve, step: 4}
+  - {text: "Chopped fresh cilantro", group: To serve, step: 4}
 instructions:
   - "Cook the chicken and sauté with onion, garlic and spices."
   - "In a 5 to 6 quart crockpot, combine the chicken mixture with the remaining ingredients."
