@@ -3,15 +3,15 @@ layout: recipe
 title: "Butter Cookies"
 photo: https://sugarspunrun.com/wp-content/uploads/2019/10/Easy-Butter-Cookies-Recipe-1-of-1.jpg
 ingredients:
-  - "1 cup unsalted butter, softened"
-  - "3/4 cup granulated sugar"
-  - "1 large egg yolk"
-  - "2 teaspoons vanilla extract"
-  - "1/4 teaspoon salt"
-  - "2 1/8 cups all-purpose flour"
-  - "1 cup dark chocolate chips (optional, for dipping)"
-  - "1/2 teaspoon vegetable shortening (optional, for dipping)"
-  - "Nonpareil sprinkles (optional)"
+  - {text: "1 cup unsalted butter, softened", group: Dough, step: 2}
+  - {text: "3/4 cup granulated sugar", group: Dough, step: 2}
+  - {text: "1 large egg yolk", group: Dough, step: 2}
+  - {text: "2 teaspoons vanilla extract", group: Dough, step: 2}
+  - {text: "1/4 teaspoon salt", group: Dough, step: 2}
+  - {text: "2 1/8 cups all-purpose flour", group: Dough, step: 3}
+  - {text: "1 cup dark chocolate chips (optional, for dipping)", group: Optional coating, step: 6}
+  - {text: "1/2 teaspoon vegetable shortening (optional, for dipping)", group: Optional coating, step: 6}
+  - {text: "Nonpareil sprinkles (optional)", group: Optional coating, step: 6}
 instructions:
   - "Heat the oven to 375°F."
   - "Beat the butter and sugar on high for several minutes until creamy. Beat in the egg yolk, vanilla, and salt, scraping the bowl as needed."

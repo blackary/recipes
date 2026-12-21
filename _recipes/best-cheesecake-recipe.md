@@ -3,16 +3,16 @@ layout: recipe
 title: "The BEST Cheesecake Recipe"
 photo: assets/images/recipes/best-cheesecake.webp
 ingredients:
-  - "1 ½ cups graham cracker crumbs (170g)"
-  - "2 Tablespoons sugar"
-  - "1 Tablespoon brown sugar (can substitute white)"
-  - "7 Tablespoons butter melted"
-  - "32 oz cream cheese² softened to room temperature (910g)"
-  - "1 cup sugar (200g)"
-  - "⅔ cups sour cream (160g)"
-  - "1 ½ teaspoons vanilla extract"
-  - "⅛ teaspoon salt"
-  - "4 large eggs room temperature, lightly beaten"
+  - {text: "1 ½ cups graham cracker crumbs (170g)", group: Crust, step: 1}
+  - {text: "2 Tablespoons sugar", group: Crust, step: 1}
+  - {text: "1 Tablespoon brown sugar (can substitute white)", group: Crust, step: 1}
+  - {text: "7 Tablespoons butter melted", group: Crust, step: 1}
+  - {text: "32 oz cream cheese² softened to room temperature (910g)", group: Filling, step: 3}
+  - {text: "1 cup sugar (200g)", group: Filling, step: 4}
+  - {text: "⅔ cups sour cream (160g)", group: Filling, step: 5}
+  - {text: "1 ½ teaspoons vanilla extract", group: Filling, step: 5}
+  - {text: "⅛ teaspoon salt", group: Filling, step: 5}
+  - {text: "4 large eggs room temperature, lightly beaten", group: Filling, step: 6}
 instructions:
   - "Preheat oven to 325F (160C). Prepare Graham Cracker crust first by combining graham cracker crumbs, sugar, and brown sugar, and stirring well. Add melted butter and use a fork to combine ingredients well."
   - "Pour crumbs into a 9” Springform pan and press firmly into the bottom and up the sides of your pan. Set aside."

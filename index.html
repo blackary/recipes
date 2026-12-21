@@ -45,7 +45,7 @@ title: Home
       class="recipe-tile"
       data-recipe-card
       data-title="{{ recipe.title | downcase | escape }}"
-      data-ingredients="{{ recipe.ingredients | join: ' ' | downcase | escape }}"
+      data-ingredients="{% for ingredient in recipe.ingredients %}{{ ingredient.text | default: ingredient | downcase | escape }} {% endfor %}"
     >
       <a href="{{ recipe.url | prepend: site.baseurl }}" class="recipe-tile-media-link">
         <div class="recipe-tile-media {% unless recipe.photo %}is-fallback{% endunless %}">

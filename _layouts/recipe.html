@@ -98,10 +98,15 @@ layout: default
       </div>
       <ul class="detail-ingredients-list" data-recipe-ingredients>
         {% for ingredient in page.ingredients %}
-        <li data-raw-ingredient="{{ ingredient | escape }}">
+        {% assign amount = ingredient.text | default: ingredient %}
+        {% if ingredient.group and ingredient.group != last_group %}
+          <li class="ingredient-group"><h3>{{ ingredient.group | escape }}</h3></li>
+        {% endif %}
+        {% assign last_group = ingredient.group %}
+        <li data-raw-ingredient="{{ amount | escape }}" data-group="{{ ingredient.group | escape }}" data-use-step="{{ ingredient.step }}">
           <button type="button" class="ing-check-row" data-toggle-ing="{{ forloop.index0 }}">
             <span class="ing-checkbox" aria-hidden="true"></span>
-            <span class="ing-text">{{ ingredient }}</span>
+            <span class="ing-text">{{ amount | escape }}</span>
           </button>
         </li>
         {% endfor %}

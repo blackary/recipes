@@ -3,13 +3,13 @@ layout: recipe
 title: "Red-Skinned Potato Salad"
 photo: assets/images/recipes/red-skinned-potato-salad.webp
 ingredients:
-  - "2 pounds clean, scrubbed new red potatoes"
-  - "6 large eggs"
-  - "1 pound bacon"
-  - "1 onion, finely chopped"
-  - "1 stalk celery, finely chopped"
-  - "2 cups mayonnaise"
-  - "salt and pepper to taste"
+  - {text: "2 pounds clean, scrubbed new red potatoes", group: Salad, step: 1}
+  - {text: "6 large eggs", group: Salad, step: 2}
+  - {text: "1 pound bacon", group: Salad, step: 3}
+  - {text: "1 onion, finely chopped", group: Salad, step: 4}
+  - {text: "1 stalk celery, finely chopped", group: Salad, step: 4}
+  - {text: "2 cups mayonnaise", group: Dressing, step: 4}
+  - {text: "salt and pepper to taste", group: Dressing, step: 4}
 instructions:
   - "Bring a large pot of salted water to a boil. Add potatoes and cook until tender but still firm, about 15 minutes. Drain and allow to cool."
   - "Place eggs in a saucepan and cover with cold water. Bring water to a boil and immediately remove from heat. Cover and let eggs stand in hot water for 10 to 12 minutes. Remove eggs from hot water; cool in ice water. Peel, then chop into small, bite-sized pieces."

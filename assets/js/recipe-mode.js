@@ -14,13 +14,17 @@
   const STORAGE_KEY = "blackwood_recipe_state_v2_" + recipeId;
   const SCALE_OPTIONS = [0.5, 1, 2, 3, 4];
 
-  const rawIngredients = Array.from(
+  const rows = Array.from(
     document.querySelectorAll("[data-recipe-ingredients] [data-raw-ingredient]")
-  ).map((el) => el.dataset.rawIngredient || el.textContent.trim());
+  );
+  const groups = rows.map(el => el.dataset.group);
+  const useSteps = rows.map(el => Number(el.dataset.useStep));
+  const rawIngredients = rows.map((el) => el.dataset.rawIngredient || el.textContent.trim());
 
   const rawSteps = Array.from(
     document.querySelectorAll("[data-recipe-instructions] [data-raw-step]")
   ).map((el) => el.dataset.rawStep || el.textContent.trim());
+  const linked = rows.length > 0 && useSteps.every(step => Number.isInteger(step) && step > 0 && step <= rawSteps.length);
 
   // =========================================================================
   // PERSISTENCE & STATE
@@ -41,6 +45,7 @@
         JSON.stringify({
           scale: state.scale,
           checked: state.checked,
+          ingredientOrder: state.ingredientOrder,
           stepIdx: state.stepIdx,
           splitPercent: state.splitPercent,
           fontSize: state.fontSize
@@ -55,9 +60,10 @@
   const savedScale = SCALE_OPTIONS.includes(Number(saved.scale)) ? Number(saved.scale) : 1;
   const state = {
     scale: savedScale,
-    checked: saved.checked || {},
+    checked: saved.ingredientOrder === JSON.stringify(rawIngredients) ? saved.checked || {} : {},
+    ingredientOrder: JSON.stringify(rawIngredients),
     stepIdx: Math.min(Math.max(saved.stepIdx || 0, 0), Math.max(0, rawSteps.length - 1)),
-    ingFilter: "all", // 'all' | 'step'
+    ingFilter: linked ? "step" : "all", // 'all' | 'step'
     splitPercent: saved.splitPercent || 45,
     fontSize: saved.fontSize || "md",
     cookOpen: false,
@@ -88,36 +94,18 @@
 
   function formatQuantity(val) {
     if (!isFinite(val) || val <= 0) return "";
-    const whole = Math.floor(val + 1e-6);
+    const whole = Math.floor(val + 1e-9);
     const frac = val - whole;
-    const map = [
-      [0, ""],
-      [0.125, "⅛"],
-      [0.25, "¼"],
-      [1 / 3, "⅓"],
-      [0.375, "⅜"],
-      [0.5, "½"],
-      [0.625, "⅝"],
-      [2 / 3, "⅔"],
-      [0.75, "¾"],
-      [0.875, "⅞"],
-      [1, ""]
-    ];
-    let best = map[0];
-    let minDiff = 999;
-    for (const item of map) {
-      const diff = Math.abs(frac - item[0]);
-      if (diff < minDiff) {
-        minDiff = diff;
-        best = item;
-      }
+    if (Math.abs(frac) < 1e-9) return String(whole);
+    // Only use equivalent fractions. Never round a small measure to zero.
+    for (let denominator = 2; denominator <= 64; denominator++) {
+      const numerator = Math.round(frac * denominator);
+      if (Math.abs(frac * denominator - numerator) > 1e-9) continue;
+      const glyph = Object.keys(UNICODE_FRACS).find(key =>
+        Math.abs(UNICODE_FRACS[key] - frac) < 1e-9);
+      return (whole ? whole + " " : "") + (glyph || numerator + "/" + denominator);
     }
-    if (best[0] === 1) return String(whole + 1);
-    if (minDiff < 0.04) {
-      if (whole === 0) return best[1] || "0";
-      return best[1] ? whole + " " + best[1] : String(whole);
-    }
-    return String(Math.round(val * 100) / 100);
+    return String(Number(val.toPrecision(12)));
   }
 
   function parseNumToken(str) {
@@ -147,14 +135,18 @@
 
   function spoonUnitLabel(useTablespoon, isLong, quantity, isRange) {
     if (!isLong) return useTablespoon ? "tbsp" : "tsp";
-    const singular = !isRange && Math.abs(quantity - 1) < 1e-6;
+    const singular = !isRange && quantity <= 1 + 1e-6;
     if (useTablespoon) return singular ? "tablespoon" : "tablespoons";
     return singular ? "teaspoon" : "teaspoons";
   }
 
   function formatScaledSingle(value, remainder) {
     const spoon = parseSpoonUnit(remainder);
-    if (!spoon) return formatQuantity(value) + remainder;
+    if (!spoon) {
+      const suffix = remainder.replace(/^ (cup|stick|egg|pound|ounce|lemon)s?\b/i,
+        (_, unit) => " " + unit + (value > 1 ? "s" : ""));
+      return formatQuantity(value) + suffix;
+    }
 
     const teaspoons = value * (spoon.isTablespoon ? 3 : 1);
     const useTablespoon = teaspoons >= 3 - 1e-6;
@@ -178,7 +170,14 @@
   }
 
   function scaleIngredient(text, scale) {
-    if (scale === 1) return text;
+    text = text.trim().replace(/^Optional: (.+)$/, "$1 (optional)");
+    // Scale alternate totals too, leaving package sizes and temperatures alone.
+    if (scale !== 1) {
+      text = text.replace(/(\(\(?(?:from (?:about )?|about |or |no more than )?| or |grind up up )(\d+ \d+\/\d+|\d+\/\d+|[¼½¾⅓⅔⅛⅜⅝⅞]|\d+)(?= *(?:g\b|ml\b|oz\b|cups?\b|tsp|tbsp|tablespoon|pound|lemon|whole cracker|\(7 |t\.))/gi,
+        (_, prefix, n) => prefix + formatQuantity(parseNumToken(n) * scale));
+      text = text.replace("(two 20-oz cans)", "(" + formatQuantity(2 * scale) + " × 20 oz)")
+        .replace("(four 8-ounce blocks)", "(" + formatQuantity(4 * scale) + " × 8 oz)");
+    }
     const quantityPattern = "(\\d+\\s+\\d+\\/\\d+|\\d+\\s*[¼½¾⅓⅔⅛⅜⅝⅞]|[¼½¾⅓⅔⅛⅜⅝⅞]|\\d+\\/\\d+|\\d+(?:\\.\\d+)?)";
     const rangeMatch = text.match(new RegExp("^" + quantityPattern + "\\s*(?:-|–|to)\\s*" + quantityPattern + "(\\s+.*)$", "i"));
     if (rangeMatch) {
@@ -559,6 +558,31 @@
   // RENDER DETAIL VIEW + COOK MODE
   // =========================================================================
   function renderDetailView() {
+    if (linked) {
+      document.querySelectorAll("[data-raw-step]").forEach((step, index) => {
+        const body = step.querySelector(".detail-step-body");
+        let summary = body.querySelector(".step-ingredients");
+        if (!summary) {
+          summary = document.createElement("div");
+          summary.className = "step-ingredients";
+          body.prepend(summary);
+        }
+        summary.replaceChildren();
+        let lastGroup;
+        useSteps.forEach((number, i) => {
+          if (number !== index + 1) return;
+          if (groups[i] && groups[i] !== lastGroup) {
+            lastGroup = groups[i];
+            const label = document.createElement("strong");
+            label.textContent = lastGroup;
+            summary.appendChild(label);
+          }
+          const line = document.createElement("div");
+          line.textContent = scaleIngredient(rawIngredients[i], state.scale);
+          summary.appendChild(line);
+        });
+      });
+    }
     // Scale buttons
     document.querySelectorAll("[data-set-scale]").forEach((btn) => {
       btn.classList.toggle("is-active", parseFloat(btn.dataset.setScale) === state.scale);
@@ -614,7 +638,9 @@
 
     const total = rawSteps.length;
     const stepText = rawSteps[state.stepIdx] || "";
-    const matched = getMatchingIngredientIndices(stepText);
+    const matched = linked
+      ? new Set(useSteps.flatMap((step, i) => step === state.stepIdx + 1 ? [i] : []))
+      : getMatchingIngredientIndices(stepText);
 
     // Top bar scale button
     const scaleBtn = cookEl.querySelector("[data-cook-scale]");
@@ -650,6 +676,9 @@
     // Ingredients list
     const ingContainer = cookEl.querySelector("[data-cook-ingredients]");
     if (ingContainer) {
+      const view = state.stepIdx + "-" + state.ingFilter;
+      const scroll = ingContainer.dataset.view === view ? ingContainer.scrollTop : 0;
+      ingContainer.dataset.view = view;
       ingContainer.innerHTML = "";
       const items = rawIngredients
         .map((raw, idx) => ({
@@ -663,7 +692,7 @@
       if (items.length === 0) {
         const empty = document.createElement("div");
         empty.className = "cook-ing-empty";
-        empty.innerHTML = "<div>No specific ingredients mentioned in Step " + (state.stepIdx + 1) + ".</div>";
+        empty.innerHTML = "<div>No new ingredients listed for step " + (state.stepIdx + 1) + ".</div>";
         const showAllBtn = document.createElement("button");
         showAllBtn.type = "button";
         showAllBtn.textContent = "Show all " + rawIngredients.length + " ingredients";
@@ -676,7 +705,15 @@
       } else {
         const list = document.createElement("div");
         list.className = "cook-ing-list";
+        let lastGroup;
         items.forEach((it) => {
+          if (groups[it.idx] && groups[it.idx] !== lastGroup) {
+            lastGroup = groups[it.idx];
+            const heading = document.createElement("h3");
+            heading.className = "ingredient-group";
+            heading.textContent = lastGroup;
+            list.appendChild(heading);
+          }
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className =
@@ -717,6 +754,7 @@
           list.appendChild(btn);
         });
         ingContainer.appendChild(list);
+        ingContainer.scrollTop = scroll;
       }
     }
 

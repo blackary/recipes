@@ -31,7 +31,10 @@ collections:
       - label: "Ingredients"
         name: "ingredients"
         widget: "list"
-        field: {label: "Ingredient", name: "ingredient", widget: "string"}
+        fields:
+          - {label: "Ingredient including amount", name: "text", widget: "string"}
+          - {label: "Group", name: "group", widget: "string"}
+          - {label: "Step when added", name: "step", widget: "number", min: 1, value_type: "int"}
       - label: "Instructions"
         name: "instructions"
         widget: "list"
