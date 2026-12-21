@@ -3,9 +3,8 @@ layout: recipe
 title: "Recipe Title"
 photo: "Optional URL to recipe image"
 ingredients:
-  - "Ingredient 1"
-  - "Ingredient 2"
-  # ... more ingredients ...
+  - {text: "1 teaspoon salt", group: Dough, step: 1}
+  - {text: "1/8 teaspoon salt", group: Icing, step: 2}
 instructions:
   - "Step 1"
   - "Step 2"

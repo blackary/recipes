@@ -3,16 +3,16 @@ layout: recipe
 title: "Soft Gingerbread Cookies"
 photo: https://www.lovefromtheoven.com/wp-content/uploads/2018/09/ginger-cookies-5-of-5.jpg
 ingredients:
-  - "3/4 cup unsalted butter, softened"
-  - "1 cup granulated sugar"
-  - "1 large egg"
-  - "1/4 cup light unsulphured molasses"
-  - "2 1/2 cups all-purpose flour"
-  - "2 teaspoons baking soda"
-  - "1/2 teaspoon salt"
-  - "1 teaspoon ground cinnamon"
-  - "1/2 teaspoon ground ginger"
-  - "Extra granulated sugar for rolling (optional)"
+  - {text: "3/4 cup unsalted butter, softened", group: Dough, step: 2}
+  - {text: "1 cup granulated sugar", group: Dough, step: 2}
+  - {text: "1 large egg", group: Dough, step: 2}
+  - {text: "1/4 cup light unsulphured molasses", group: Dough, step: 2}
+  - {text: "2 1/2 cups all-purpose flour", group: Dough, step: 3}
+  - {text: "2 teaspoons baking soda", group: Dough, step: 3}
+  - {text: "1/2 teaspoon salt", group: Dough, step: 3}
+  - {text: "1 teaspoon ground cinnamon", group: Dough, step: 3}
+  - {text: "1/2 teaspoon ground ginger", group: Dough, step: 3}
+  - {text: "Extra granulated sugar for rolling (optional)", group: Optional coating, step: 4}
 instructions:
   - "Heat the oven to 350°F."
   - "Using an electric mixer, cream the softened butter and sugar until fluffy and pale, about 2 to 3 minutes. Beat in the egg and molasses."

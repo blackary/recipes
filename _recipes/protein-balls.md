@@ -3,13 +3,13 @@ layout: recipe
 title: "Protein Balls"
 photo: assets/images/recipes/protein-balls.webp
 ingredients:
-  - "1 cup oats"
-  - "1/2 cup peanut butter"
-  - "1/2 cup chocolate chips"
-  - "1/3 cup honey"
-  - "1 tablespoon chia seeds"
-  - "1 teaspoon vanilla"
-  - "1/2 cup ground flaxseed (optional)"
+  - {text: "1 cup oats", group: Mixture, step: 1}
+  - {text: "1/2 cup peanut butter", group: Mixture, step: 1}
+  - {text: "1/2 cup chocolate chips", group: Mixture, step: 1}
+  - {text: "1/3 cup honey", group: Mixture, step: 1}
+  - {text: "1 tablespoon chia seeds", group: Mixture, step: 1}
+  - {text: "1 teaspoon vanilla", group: Mixture, step: 1}
+  - {text: "1/2 cup ground flaxseed (optional)", group: Mixture, step: 1}
 instructions:
   - "Combine all ingredients in a mixing bowl."
   - "Stir until fully blended and the mixture becomes sticky."

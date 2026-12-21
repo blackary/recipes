@@ -2,14 +2,14 @@
 layout: recipe
 title: "Grilled Honey Lemon Chicken"
 ingredients:
-  - "4 boneless skinless chicken breasts, pounded to an even thickness"
-  - "⅓ cup vegetable oil"
-  - "Juice of 2 lemons (about 6 tablespoons)"
-  - "4 tablespoons honey"
-  - "1 teaspoon garlic powder"
-  - "1 teaspoon salt"
-  - "1 teaspoon Italian seasoning"
-  - "¼ teaspoon black pepper"
+  - {text: "4 boneless skinless chicken breasts, pounded to an even thickness", group: Chicken, step: 2}
+  - {text: "⅓ cup vegetable oil", group: Marinade and sauce, step: 1}
+  - {text: "2 lemons, juiced (about 6 tablespoons)", group: Marinade and sauce, step: 1}
+  - {text: "4 tablespoons honey", group: Marinade and sauce, step: 1}
+  - {text: "1 teaspoon garlic powder", group: Marinade and sauce, step: 1}
+  - {text: "1 teaspoon salt", group: Marinade and sauce, step: 1}
+  - {text: "1 teaspoon Italian seasoning", group: Marinade and sauce, step: 1}
+  - {text: "¼ teaspoon black pepper", group: Marinade and sauce, step: 1}
 instructions:
   - "Whisk together the oil, lemon juice, honey, garlic powder, salt, Italian seasoning, and black pepper."
   - "Place the chicken in a large resealable bag. Add half of the sauce, seal the bag, and refrigerate for at least 1 hour or overnight. Reserve the remaining sauce."

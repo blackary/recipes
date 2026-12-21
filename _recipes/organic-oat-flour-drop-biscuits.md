@@ -3,11 +3,11 @@ layout: recipe
 title: "Organic Oat Flour Drop Biscuits"
 photo: assets/images/recipes/oat-flour-drop-biscuits.webp
 ingredients:
-  - "1 cup oat flour (grind up up 1 cup of quick oats in blender)"
-  - "2 tsp baking powder"
-  - "1/3 cup milk"
-  - "2 tbsp butter"
-  - "1 egg"
+  - {text: "1 cup oat flour (grind up up 1 cup of quick oats in blender)", group: Dough, step: 1}
+  - {text: "2 tsp baking powder", group: Dough, step: 1}
+  - {text: "1/3 cup milk", group: Dough, step: 3}
+  - {text: "2 tbsp butter", group: Dough, step: 2}
+  - {text: "1 egg", group: Dough, step: 3}
 instructions:
   - "Mix all dry ingredients together."
   - "Cut butter with a fork or pastry cutter into flour."

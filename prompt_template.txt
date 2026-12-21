@@ -6,8 +6,8 @@ Generate a markdown file for the recipe using this exact structure, replacing pl
 layout: recipe
 title: "TITLE"
 ingredients:
-  - "INGREDIENT1"
-  - "INGREDIENT2"
+  - {text: "1 teaspoon salt", group: Dough, step: 1}
+  - {text: "1/8 teaspoon salt", group: Icing, step: 2}
 instructions:
   - "STEP1"
   - "STEP2"
@@ -26,3 +26,5 @@ DO NOT include triple quotes in your output.
 Please verify that the photo url is valid and is from the recipe website if including one.
 
 Please include the beginning and ending ---s for yaml front matter
+
+Replace all sample ingredients. Keep each component together. Use fractions and give each separately measured portion its own row. Set step to the one-based instruction where that portion is first used, including implied additions. Verify every link. Avoid duplicating fixed batch amounts in instructions.

@@ -3,15 +3,15 @@ layout: recipe
 title: "Quick Butternut Squash Soup Recipe"
 photo: assets/images/recipes/butternut-squash-soup.webp
 ingredients:
-  - "1 teaspoon olive oil"
-  - "1 clove garlic, minced"
-  - "1/2 cup chopped onion"
-  - "1 teaspoon fresh sage, chopped (or 1t. ground dry sage)"
-  - "1/2 teaspoon salt"
-  - "1/8 teaspoon ground black pepper"
-  - "3 cups fat-free chicken broth"
-  - "1 1/2 lbs butternut squash (peeled, seeded, cubed)"
-  - "parmesan cheese (Garnish)"
+  - {text: "1 teaspoon olive oil", group: Soup, step: 1}
+  - {text: "1 clove garlic, minced", group: Soup, step: 1}
+  - {text: "1/2 cup chopped onion", group: Soup, step: 1}
+  - {text: "1 teaspoon fresh sage, chopped (or 1t. ground dry sage)", group: Soup, step: 3}
+  - {text: "1/2 teaspoon salt", group: Soup, step: 3}
+  - {text: "1/8 teaspoon ground black pepper", group: Soup, step: 3}
+  - {text: "3 cups fat-free chicken broth", group: Soup, step: 3}
+  - {text: "1 1/2 lbs butternut squash (peeled, seeded, cubed)", group: Soup, step: 3}
+  - {text: "parmesan cheese (Garnish)", group: Garnish, step: 7}
 instructions:
   - "Add oil, garlic and onion to large stockpot over medium heat."
   - "Saute for 3-4 minutes."
