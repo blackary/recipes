@@ -106,8 +106,9 @@ title: Home
     // Auto-classify recipes from title + ingredients so existing _recipes/*.md need zero changes
     function classifyRecipe(title, ingredients) {
       const t = title.toLowerCase();
-      if (/pancake|waffle|chaffle|breakfast/.test(t)) return { key: "breakfast", label: "Breakfast" };
+      if (/pancake|waffle|chaffle|breakfast|omelet/.test(t)) return { key: "breakfast", label: "Breakfast" };
       if (/cheesecake|cookie|cake|protein ball|brownie|pie|dessert/.test(t)) return { key: "desserts", label: "Desserts" };
+      if (/egg roll in a bowl/.test(t)) return { key: "mains", label: "Mains & Soups" };
       if (/bread|biscuit|scone|cinnabon|roll|bun|dough/.test(t)) return { key: "baking", label: "Bread & Baking" };
       if (/chili|soup|lasagna|chicken|turkey|potato|casserole|salad|wreath/.test(t)) return { key: "mains", label: "Mains & Soups" };
       return { key: "mains", label: "Family Favorite" };
